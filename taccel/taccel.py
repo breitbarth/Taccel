@@ -626,7 +626,12 @@ class TaccelModel(ASRModel):
 
     # TODO: Use the ray_start_level for each VBTS from the Config
     @torch.no_grad()
-    def render_tactile(self, render_marker: bool = False, render_flow: bool = False) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+    def render_tactile(self, render_marker: bool = False, render_flow: bool = False) -> tuple[NDArray, NDArray, NDArray]:
+        """Return NumPy arrays for the tactile RGB images, gel depths, and surface normals.
+
+        Depth is measured from the gel's rest surface in metres and clipped to
+        the range [0, 0.003]. The normals are derived from the depth maps.
+        """
         self.update_gel_coat_meshes_wp()
         ray_origins, ray_dirs = self.sensor_xy_queries_local
         tac_tfs = self.tac_tf.to(torch.float32)
